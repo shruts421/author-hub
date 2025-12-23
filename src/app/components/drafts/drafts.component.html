@@ -1,0 +1,131 @@
+<div class="drafts-container">
+  <!-- Header -->
+  <header class="drafts-header">
+    <div class="header-content">
+      <h1>
+        <mat-icon>description</mat-icon>
+        My Drafts & Scheduled Posts
+      </h1>
+      <button mat-raised-button color="primary" routerLink="/new-article" class="new-article-btn">
+        <mat-icon>add</mat-icon>
+        New Article
+      </button>
+    </div>
+  </header>
+
+  <div class="drafts-content">
+    <!-- Drafts Section -->
+    <section class="drafts-section">
+      <h2>Drafts ({{ drafts().length }})</h2>
+      <div *ngIf="drafts().length; else noDrafts" class="drafts-list">
+        <mat-card class="draft-card" *ngFor="let draft of drafts()">
+          <div class="card-content" (click)="editDraft(draft.id)">
+            <div class="draft-header">
+              <h3>{{ draft.title || 'Untitled' }}</h3>
+              <time class="draft-date">{{ formatDate(draft.publishedAt) }}</time>
+            </div>
+            <p class="draft-preview">
+              {{ draft.description || draft.content | slice : 0 : 150 }}...
+            </p>
+            <div class="draft-stats">
+              <span class="stat">
+                <mat-icon>description</mat-icon>
+                {{ getWordCount(draft.content) }} words
+              </span>
+              <span class="stat">
+                <mat-icon>text_fields</mat-icon>
+                {{ getCharCount(draft.content) }} chars
+              </span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button mat-icon-button (click)="editDraft(draft.id)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="primary"
+              (click)="publishNow(draft, $event)"
+              matTooltip="Publish Now"
+            >
+              <mat-icon>cloud_upload</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="warn"
+              (click)="deleteDraft(draft.id, $event)"
+              matTooltip="Delete"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      </div>
+      <ng-template #noDrafts>
+        <div class="empty-state">
+          <mat-icon>note_add</mat-icon>
+          <p>No drafts yet. Start writing!</p>
+          <button mat-raised-button color="primary" routerLink="/new-article">
+            Create Article
+          </button>
+        </div>
+      </ng-template>
+    </section>
+
+    <!-- Scheduled Section -->
+    <section class="scheduled-section">
+      <h2>Scheduled Posts ({{ scheduled().length }})</h2>
+      <div *ngIf="scheduled().length; else noScheduled" class="scheduled-list">
+        <mat-card class="scheduled-card" *ngFor="let post of scheduled()">
+          <div class="scheduled-badge">
+            <mat-icon>schedule</mat-icon>
+            Scheduled
+          </div>
+          <div class="card-content" (click)="editDraft(post.id)">
+            <div class="scheduled-header">
+              <h3>{{ post.title }}</h3>
+              <time
+                class="scheduled-date"
+                [matTooltip]="'Will be published on ' + formatDate(post.scheduledAt!)"
+              >
+                {{ post.scheduledAt | date : 'MMM dd, yyyy HH:mm' }}
+              </time>
+            </div>
+            <p class="scheduled-preview">
+              {{ post.description || post.content | slice : 0 : 150 }}...
+            </p>
+            <div class="scheduled-stats">
+              <span class="stat">
+                <mat-icon>description</mat-icon>
+                {{ getWordCount(post.content) }} words
+              </span>
+              <span class="stat">
+                <mat-icon>text_fields</mat-icon>
+                {{ getCharCount(post.content) }} chars
+              </span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button mat-icon-button (click)="editDraft(post.id)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="warn"
+              (click)="deleteDraft(post.id, $event)"
+              matTooltip="Delete"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      </div>
+      <ng-template #noScheduled>
+        <div class="empty-state">
+          <mat-icon>event</mat-icon>
+          <p>No scheduled posts yet.</p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</div>

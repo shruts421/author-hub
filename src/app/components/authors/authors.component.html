@@ -1,0 +1,63 @@
+<div class="authors-container">
+  <section class="search">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Search authors</mat-label>
+      <input
+        matInput
+        placeholder="Type a name"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </mat-form-field>
+  </section>
+
+  <section class="section">
+    <h2>
+      <mat-icon>emoji_events</mat-icon>
+      Reader's Choice
+    </h2>
+    <div class="grid">
+      <mat-card class="author-card" *ngFor="let a of readersChoice()">
+        <div class="card-avatar">
+          <img *ngIf="a.profilePicture" [src]="a.profilePicture" [alt]="a.name" />
+          <div *ngIf="!a.profilePicture" class="initials">{{ a.name | slice : 0 : 1 }}</div>
+        </div>
+        <mat-card-header>
+          <mat-card-title>{{ a.name }}</mat-card-title>
+          <mat-card-subtitle
+            >{{ a.articles }} articles • {{ a.views }} views •
+            {{ a.likes }} likes</mat-card-subtitle
+          >
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ a.bio }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>
+      <mat-icon>trending_up</mat-icon>
+      Rising Authors
+    </h2>
+    <div class="grid">
+      <mat-card class="author-card" *ngFor="let a of risingAuthors()">
+        <div class="card-avatar">
+          <img *ngIf="a.profilePicture" [src]="a.profilePicture" [alt]="a.name" />
+          <div *ngIf="!a.profilePicture" class="initials">{{ a.name | slice : 0 : 1 }}</div>
+        </div>
+        <mat-card-header>
+          <mat-card-title>{{ a.name }}</mat-card-title>
+          <mat-card-subtitle
+            >{{ a.articles }} articles • {{ a.views }} views •
+            {{ a.likes }} likes</mat-card-subtitle
+          >
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ a.bio }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+</div>

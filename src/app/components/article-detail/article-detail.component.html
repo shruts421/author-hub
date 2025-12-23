@@ -1,0 +1,270 @@
+<div class="detail-layout" *ngIf="article() as art">
+  <section class="content">
+    <!-- Main Article Card -->
+    <mat-card class="article-card">
+      <div class="hero-image">
+        <img [src]="art.thumbnailUrl" [alt]="art.title" />
+      </div>
+      <mat-card-header>
+        <div class="header-content">
+          <h1 class="article-title">{{ art.title }}</h1>
+          <p class="article-description" *ngIf="art.description">{{ art.description }}</p>
+          <div class="article-meta">
+            <div class="author-section">
+              <strong>{{ art.author.name }}</strong>
+              <span class="separator">•</span>
+              <time>{{ art.publishedAt | date : 'fullDate' }}</time>
+            </div>
+            <div class="article-stats">
+              <span><mat-icon>visibility</mat-icon> {{ art.views }}</span>
+              <span><mat-icon>thumb_up</mat-icon> {{ art.likes }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="article-body" [innerHTML]="getSafeHtml(art.content)"></div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Author Card -->
+    <mat-card class="author-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>person</mat-icon>
+          About the Author
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="author-profile">
+          <div class="author-avatar">
+            <img
+              *ngIf="art.author.profilePicture"
+              [src]="art.author.profilePicture"
+              [alt]="art.author.name"
+            />
+            <div *ngIf="!art.author.profilePicture" class="initials">
+              {{ art.author.name | slice : 0 : 1 }}
+            </div>
+          </div>
+          <div class="author-info">
+            <h3>{{ art.author.name }}</h3>
+            <p class="author-bio">{{ art.author.bio }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- More Articles -->
+    <mat-card class="author-more" *ngIf="authorArticles().length">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>article</mat-icon>
+          More from {{ art.author.name }}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          <mat-list-item *ngFor="let a of authorArticles()">
+            <a [routerLink]="['/article', a.id]" class="article-link">{{ a.title }}</a>
+          </mat-list-item>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Related Articles -->
+    <mat-card class="related" *ngIf="related().length">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>link</mat-icon>
+          Related Reading
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="grid">
+          <a
+            class="rel-card"
+            *ngFor="let r of related()"
+            [routerLink]="['/article', r.id]"
+            [title]="r.title"
+          >
+            <img [src]="r.thumbnailUrl" [alt]="r.title" />
+            <div class="card-text">
+              <h4>{{ r.title }}</h4>
+              <small>{{ r.author.name }}</small>
+            </div>
+          </a>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <aside class="comments-sidebar">
+    <mat-card class="comments-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>chat</mat-icon>
+          Discussion ({{ thread().length }})
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Sort Controls -->
+        <div class="sort-controls">
+          <span class="label">Sort by:</span>
+          <button
+            mat-button
+            [color]="sort() === 'newest' ? 'primary' : ''"
+            (click)="sort.set('newest')"
+          >
+            <mat-icon>schedule</mat-icon>
+            Newest
+          </button>
+          <button
+            mat-button
+            [color]="sort() === 'oldest' ? 'primary' : ''"
+            (click)="sort.set('oldest')"
+          >
+            <mat-icon>history</mat-icon>
+            Oldest
+          </button>
+          <button
+            mat-button
+            [color]="sort() === 'liked' ? 'primary' : ''"
+            (click)="sort.set('liked')"
+          >
+            <mat-icon>favorite</mat-icon>
+            Popular
+          </button>
+        </div>
+
+        <!-- Comment Composer -->
+        <div class="comment-composer" *ngIf="isAuthenticated; else loginPrompt">
+          <div *ngIf="replyTo()" class="reply-to-indicator">
+            <mat-icon>reply</mat-icon>
+            <span>Replying to comment</span>
+            <button mat-icon-button (click)="replyTo.set(undefined)" class="cancel-reply">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          <h3>{{ replyTo() ? 'Reply to Comment' : 'Leave a Comment' }}</h3>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Share your thoughts...</mat-label>
+            <textarea matInput #cmt rows="3" placeholder="Write a thoughtful comment..."></textarea>
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="submitComment(cmt)" class="full-width">
+            <mat-icon>send</mat-icon>
+            {{ replyTo() ? 'Post Reply' : 'Post Comment' }}
+          </button>
+        </div>
+        <ng-template #loginPrompt>
+          <div class="login-prompt-box">
+            <mat-icon>lock</mat-icon>
+            <p>Sign in to join the discussion</p>
+            <button mat-raised-button color="primary" routerLink="/login">Sign In</button>
+          </div>
+        </ng-template>
+
+        <!-- Comments Thread -->
+        <div class="thread" *ngIf="thread().length; else noComments">
+          <ng-container *ngFor="let p of parents()">
+            <ng-container
+              [ngTemplateOutlet]="renderComment"
+              [ngTemplateOutletContext]="{ $implicit: p }"
+            ></ng-container>
+          </ng-container>
+        </div>
+
+        <!-- Recursive comment template -->
+        <ng-template #renderComment let-c>
+          <div class="comment-item" [class.is-reply]="c.parentId">
+            <!-- Thread Connector Line -->
+            <div class="thread-connector" *ngIf="c.parentId"></div>
+
+            <!-- Comment Header -->
+            <div class="comment-header">
+              <div class="author-section">
+                <div class="avatar">
+                  <span>{{ initials(c.author.name) }}</span>
+                </div>
+                <strong class="comment-author">{{ c.author.name }}</strong>
+                <span *ngIf="c.parentId" class="reply-badge">
+                  <mat-icon>reply</mat-icon>
+                  Reply
+                </span>
+              </div>
+              <time class="comment-time">{{ c.createdAt | date : 'short' }}</time>
+            </div>
+
+            <!-- Comment Content -->
+            <p class="comment-content">{{ c.content }}</p>
+
+            <!-- Comment Actions -->
+            <div class="comment-actions">
+              <button
+                mat-button
+                (click)="likeComment(c.id)"
+                class="like-btn"
+                [class.liked]="c.likes > 0"
+              >
+                <mat-icon>thumb_up</mat-icon>
+                <span class="like-count" *ngIf="c.likes > 0">{{ c.likes }}</span>
+              </button>
+              <button mat-button *ngIf="!c.parentId" (click)="startReply(c.id)">
+                <mat-icon>reply</mat-icon>
+                Reply
+              </button>
+            </div>
+
+            <!-- Inline Reply Composer -->
+            <div class="inline-reply-composer" *ngIf="inlineReplyTo() === c.id">
+              <div class="reply-indicator">
+                <mat-icon>reply</mat-icon>
+                <span>Replying to {{ c.author.name }}</span>
+              </div>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Write a reply...</mat-label>
+                <textarea
+                  matInput
+                  #inlineReply
+                  rows="2"
+                  placeholder="Share your thoughts..."
+                ></textarea>
+              </mat-form-field>
+              <div class="reply-actions">
+                <button
+                  mat-raised-button
+                  color="primary"
+                  (click)="submitComment(inlineReply)"
+                  class="submit-btn"
+                >
+                  <mat-icon>send</mat-icon>
+                  Post Reply
+                </button>
+                <button mat-stroked-button (click)="cancelReply()" class="cancel-btn">
+                  <mat-icon>close</mat-icon>
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <!-- Children (replies) oldest-first -->
+            <div class="children" *ngIf="childrenOf(c.id).length">
+              <ng-container *ngFor="let ch of childrenOf(c.id)">
+                <ng-container
+                  [ngTemplateOutlet]="renderComment"
+                  [ngTemplateOutletContext]="{ $implicit: ch }"
+                ></ng-container>
+              </ng-container>
+            </div>
+          </div>
+        </ng-template>
+        <ng-template #noComments>
+          <div class="no-comments">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <p>No comments yet. Be the first to share your thoughts!</p>
+          </div>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+  </aside>
+</div>

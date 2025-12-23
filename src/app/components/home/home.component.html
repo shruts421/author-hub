@@ -1,0 +1,115 @@
+<div class="container">
+  <section class="featured" *ngIf="featured().length">
+    <h2>
+      <mat-icon>stars</mat-icon>
+      Featured Articles
+    </h2>
+    <div class="featured-grid">
+      <mat-card *ngFor="let f of featured()" class="featured-card">
+        <img mat-card-image [src]="f.thumbnailUrl" [alt]="f.title" />
+        <mat-card-header>
+          <mat-card-title>{{ f.title }}</mat-card-title>
+          <mat-card-subtitle
+            >{{ f.author.name }} • {{ f.publishedAt | date : 'mediumDate' }}</mat-card-subtitle
+          >
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ f.description }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <section class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Search articles</mat-label>
+      <input
+        matInput
+        placeholder="Keywords"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Author</mat-label>
+      <input
+        matInput
+        placeholder="Author name"
+        [value]="authorQuery()"
+        (input)="authorQuery.set($any($event.target).value)"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sort by</mat-label>
+      <mat-select [value]="sort()" (selectionChange)="sort.set($event.value)">
+        <mat-option value="latest">Latest</mat-option>
+        <mat-option value="popular">Most Popular</mat-option>
+        <mat-option value="editors">Editor’s Pick</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </section>
+
+  <!-- Popular Tags -->
+  <section class="popular-tags" *ngIf="popularTagsList().length">
+    <h3>
+      <mat-icon>local_offer</mat-icon>
+      Popular Tags
+    </h3>
+    <div class="tags-list">
+      <button
+        mat-stroked-button
+        *ngFor="let t of popularTagsList()"
+        (click)="setTag(t.tag)"
+        [color]="selectedTag() === t.tag ? 'primary' : ''"
+      >
+        {{ t.tag | titlecase }}
+        <span class="tag-count">({{ t.count }})</span>
+      </button>
+      <button mat-button *ngIf="selectedTag()" (click)="clearTag()">
+        <mat-icon>close</mat-icon>
+        Clear tag filter
+      </button>
+    </div>
+  </section>
+
+  <section class="grid">
+    <mat-card *ngFor="let a of pageSlice()" class="article-card">
+      <img mat-card-image [src]="a.thumbnailUrl" [alt]="a.title" />
+      <mat-card-header>
+        <mat-card-title>{{ a.title }}</mat-card-title>
+        <mat-card-subtitle
+          >{{ a.author.name }} • {{ a.publishedAt | date : 'mediumDate' }}</mat-card-subtitle
+        >
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ a.description }}</p>
+        <div class="card-tags" *ngIf="a.tags?.length">
+          <span class="tag" *ngFor="let t of a.tags | slice : 0 : 4" (click)="setTag(t)">
+            <mat-icon>local_offer</mat-icon>
+            {{ t | titlecase }}
+          </span>
+        </div>
+        <div class="card-tags" *ngIf="!a.tags?.length">
+          <span> No Tags Yet</span>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <span class="metrics">
+          <mat-icon>visibility</mat-icon> {{ a.views }} <mat-icon>thumb_up</mat-icon> {{ a.likes }}
+          <mat-icon *ngIf="a.featured">stars</mat-icon>
+        </span>
+        <button mat-button color="primary" [routerLink]="['/article', a.id]">Read</button>
+      </mat-card-actions>
+    </mat-card>
+  </section>
+
+  <mat-paginator
+    [length]="filtered().length"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPage($event)"
+  ></mat-paginator>
+</div>

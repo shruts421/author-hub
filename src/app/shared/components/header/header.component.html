@@ -1,0 +1,37 @@
+<mat-toolbar color="primary" class="app-header">
+  <a class="brand" routerLink="/">
+    <mat-icon>menu_book</mat-icon>
+    Author Hub
+  </a>
+  <span class="spacer"></span>
+  <a class="nav-link" routerLink="/">Home</a>
+  <a class="nav-link" routerLink="/authors">Authors</a>
+  <a class="nav-link" *ngIf="svc.user()" routerLink="/new-article">New Article</a>
+  <ng-container *ngIf="!svc.user(); else loggedIn">
+    <a class="nav-link" routerLink="/login">Login</a>
+    <a class="nav-link" routerLink="/signup">Sign Up</a>
+  </ng-container>
+  <ng-template #loggedIn>
+    <div class="user-profile">
+      <div
+        class="user-avatar"
+        [style.background]="getAvatarBackground()"
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="userMenu"
+        (click)="menuTrigger.openMenu()"
+      >
+        {{ getInitials() }}
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ svc.user()?.displayName || 'User' }}</div>
+        <a href="#" (click)="svc.logout()" class="logout-link">Sign out</a>
+      </div>
+    </div>
+    <mat-menu #userMenu="matMenu" class="user-menu">
+      <div mat-menu-item (click)="svc.logout()" class="menu-item">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </div>
+    </mat-menu>
+  </ng-template>
+</mat-toolbar>

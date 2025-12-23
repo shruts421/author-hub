@@ -1,0 +1,207 @@
+<div class="new-article-container">
+  <!-- Header -->
+  <header class="article-header">
+    <div class="header-content">
+      <h1>Create Article</h1>
+      <button mat-button (click)="viewDrafts()" class="drafts-link">
+        <mat-icon>description</mat-icon>
+        View Drafts
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="article-layout">
+    <!-- Main Editor -->
+    <main class="editor-main">
+      <form [formGroup]="form">
+        <!-- Title Input -->
+        <div class="form-section">
+          <input
+            type="text"
+            matInput
+            formControlName="title"
+            placeholder="Article title..."
+            class="title-input"
+          />
+        </div>
+
+        <!-- Description Input -->
+        <div class="form-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Summary</mat-label>
+            <textarea
+              matInput
+              formControlName="description"
+              placeholder="Brief summary of your article..."
+              rows="2"
+            ></textarea>
+            <mat-hint align="end"> {{ form.get('description')?.value?.length || 0 }}/300 </mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- Cover Image -->
+        <div class="form-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Cover Image URL</mat-label>
+            <input
+              matInput
+              formControlName="thumbnailUrl"
+              placeholder="https://example.com/image.jpg"
+            />
+            <mat-hint>Optional - Paste image URL</mat-hint>
+          </mat-form-field>
+          <div *ngIf="form.get('thumbnailUrl')?.value" class="thumbnail-preview">
+            <img [src]="form.get('thumbnailUrl')?.value" alt="Cover preview" />
+          </div>
+        </div>
+
+        <!-- Tags Input -->
+        <div class="form-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tags</mat-label>
+            <input
+              matInput
+              formControlName="tagsText"
+              placeholder="e.g. technology, design, health"
+            />
+            <mat-hint>Comma-separated tags</mat-hint>
+            <mat-error *ngIf="form.get('tagsText')?.hasError('invalidTags')">
+              Please enter valid comma-separated tags (letters and spaces only)
+            </mat-error>
+          </mat-form-field>
+          <div class="tags-preview" *ngIf="tagsList().length">
+            <span class="tag" *ngFor="let t of tagsList()">{{ t | titlecase }}</span>
+          </div>
+        </div>
+
+        <!-- Rich Text Editor -->
+        <div class="form-section editor-section">
+          <label class="editor-label">Article Content</label>
+          <quill-editor
+            #editorRef
+            [(ngModel)]="editorContent"
+            [ngModelOptions]="{ standalone: true }"
+            (onContentChanged)="onEditorChange($event)"
+            style="height: 500px"
+            placeholder="Write your article..."
+          ></quill-editor>
+        </div>
+      </form>
+    </main>
+
+    <!-- Sidebar -->
+    <aside class="editor-sidebar">
+      <!-- Publishing Card -->
+      <mat-card class="sidebar-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>publish</mat-icon>
+            Publish
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="publish-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="publishNow()"
+              [disabled]="!this.form.valid || !(this.editorContentParsed || '')?.trim()"
+              class="action-btn"
+            >
+              <mat-icon>cloud_upload</mat-icon>
+              Publish Now
+            </button>
+
+            <button
+              mat-stroked-button
+              (click)="saveDraft()"
+              [disabled]="!this.form.valid || !(this.editorContentParsed || '')?.trim()"
+              class="action-btn"
+            >
+              <mat-icon>save</mat-icon>
+              Save Draft
+            </button>
+          </div>
+
+          <!-- Schedule Section -->
+          <div class="schedule-section" [formGroup]="form">
+            <h3 class="schedule-title">
+              <mat-icon>schedule</mat-icon>
+              <span>Schedule Publication</span>
+            </h3>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Date</mat-label>
+              <input
+                matInput
+                [matDatepicker]="picker"
+                [min]="minDate"
+                formControlName="scheduledAt"
+                (change)="onScheduleChange()"
+              />
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error *ngIf="form.get('scheduledAt')?.hasError('pastDate')">
+                Cannot schedule in the past
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Time</mat-label>
+              <input
+                matInput
+                type="time"
+                formControlName="scheduleTime"
+                (change)="onScheduleChange()"
+              />
+              <mat-error *ngIf="form.hasError('pastDateTime')">
+                Selected time is in the past
+              </mat-error>
+            </mat-form-field>
+
+            <button
+              mat-raised-button
+              color="accent"
+              (click)="schedulePost()"
+              [disabled]="
+                !this.form.valid ||
+                !(this.editorContentParsed || '')?.trim() ||
+                !this.form.get('scheduledAt')?.value ||
+                !this.form.get('scheduleTime')?.value
+              "
+              class="action-btn schedule-btn"
+            >
+              <mat-icon>schedule_send</mat-icon>
+              Schedule Post
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Stats Card -->
+      <mat-card class="sidebar-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>info</mat-icon>
+            Article Stats
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="stat-row">
+            <span class="stat-label">Words</span>
+            <span class="stat-value">{{ getWordCount() }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Characters</span>
+            <span class="stat-value">{{ getCharacterCount() }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Reading Time</span>
+            <span class="stat-value">{{ getReadingTime() }} min</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </aside>
+  </div>
+</div>

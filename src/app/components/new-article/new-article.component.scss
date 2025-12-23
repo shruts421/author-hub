@@ -1,0 +1,412 @@
+.new-article-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #fafafa;
+}
+
+// Header
+.article-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .drafts-link {
+      color: white;
+
+      mat-icon {
+        margin-right: 6px;
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+}
+
+// Main Layout
+.article-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  flex: 1;
+  overflow-y: auto;
+  width: 100%;
+}
+
+// Main Editor
+.editor-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  form {
+    display: contents;
+  }
+}
+
+.form-section {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  &.editor-section {
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+.title-input {
+  width: 100%;
+  font-size: 28px;
+  font-weight: 600;
+  border: none;
+  border-bottom: 2px solid transparent;
+  outline: none;
+  background: transparent;
+  color: #1a1a1a;
+  padding: 8px 0;
+  transition: border-color 0.3s ease;
+
+  &::placeholder {
+    color: #ccc;
+  }
+
+  &.ng-invalid.ng-touched {
+    border-bottom-color: #f44336;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+// Tags Preview
+.tags-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+
+  .tag {
+    display: inline-block;
+    background-color: #f0f3ff;
+    color: #667eea;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+// Thumbnail Preview
+.thumbnail-preview {
+  margin-top: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #f0f0f0;
+
+  img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+// Editor Section
+.editor-label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #333;
+  padding: 16px 16px 0;
+}
+
+::ng-deep {
+  .ql-container.ql-snow {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    font-size: 14px;
+  }
+
+  .ql-editor {
+    min-height: 500px;
+    padding: 16px;
+  }
+
+  .ql-toolbar.ql-snow {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px 8px 0 0;
+    padding: 8px;
+
+    .ql-formats {
+      margin-right: 12px;
+
+      &:after {
+        background-color: #e0e0e0;
+      }
+    }
+
+    button,
+    button:hover,
+    button.ql-active {
+      outline: none;
+    }
+
+    button:hover,
+    button.ql-active {
+      color: #667eea;
+    }
+  }
+
+  .ql-toolbar.ql-snow + .ql-container.ql-snow {
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+// Sidebar
+.editor-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: fit-content;
+  position: sticky;
+  top: 24px;
+}
+
+.sidebar-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  mat-card-header {
+    padding: 16px;
+    border-bottom: 1px solid #f0f0f0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      margin: 0;
+
+      mat-icon {
+        color: #667eea;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 16px;
+  }
+}
+
+// Publish Actions
+.publish-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  .action-btn {
+    width: 100%;
+    font-size: 12px;
+    height: 36px;
+    border-radius: 6px;
+
+    mat-icon {
+      margin-right: 6px;
+      font-size: 16px;
+    }
+  }
+}
+
+// Schedule Section
+.schedule-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .schedule-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.schedule-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #f0f3ff;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #667eea;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Status Badge
+.status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+
+    &.draft {
+      background-color: #f0f0f0;
+      color: #666;
+    }
+
+    &.published {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    &.scheduled {
+      background-color: #fff3e0;
+      color: #e65100;
+    }
+  }
+}
+
+// Stats
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f5;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #667eea;
+  }
+}
+
+// Responsive
+@media (max-width: 1024px) {
+  .article-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .editor-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .article-header .header-content {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .article-header {
+    padding: 16px;
+
+    .header-content {
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+
+      h1 {
+        font-size: 22px;
+      }
+    }
+  }
+
+  .article-layout {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .editor-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .form-section {
+    padding: 12px;
+  }
+
+  .title-input {
+    font-size: 20px;
+  }
+
+  ::ng-deep .ql-editor {
+    min-height: 300px;
+  }
+}
